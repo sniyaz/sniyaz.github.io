@@ -2,6 +2,7 @@ export const SITE = {
   title: 'Sherdil Niyaz',
   author: 'Sherdil Niyaz',
   role: 'Motion Planning Engineer at Waymo',
+  location: 'San Francisco Bay Area',
   tagline: 'Notes on robotics, motion planning, teaching, and software.',
   description:
     'Personal blog of Sherdil Niyaz — Motion Planning Engineer at Waymo, UW CSE PhD, and CS lecturer.',
