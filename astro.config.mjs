@@ -2,7 +2,6 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   site: 'https://sniyaz.github.io',
-  base: '/blog',
   markdown: {
     shikiConfig: {
       themes: {

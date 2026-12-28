@@ -9,7 +9,7 @@ This reference post demonstrates every typographic element styled in the blog. U
 
 ## Inline formatting and links
 
-Standard prose supports **strong emphasis**, *italic nuance*, `inline code snippets`, and clean [underlined links](/blog/) with subtle accent underlines that brighten on hover.
+Standard prose supports **strong emphasis**, *italic nuance*, `inline code snippets`, and clean [underlined links](/) with subtle accent underlines that brighten on hover.
 
 ### Blockquotes
 
