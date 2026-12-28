@@ -1,6 +1,6 @@
 export const SITE = {
-  title: 'Fieldnotes',
-  author: 'Alex Rivera',
+  title: 'Sherdil Niyaz',
+  author: 'Sherdil Niyaz',
   role: 'Software Engineer & Designer',
   tagline: 'Notes on software craft, quiet interfaces, and small tools.',
   description:
