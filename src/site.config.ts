@@ -12,7 +12,7 @@ export const SITE = {
     { label: 'About', href: '/about' },
   ],
   socials: [
-    { label: 'Website', href: 'https://sniyaz.weebly.com/' },
+    { label: 'Personal Website', href: 'https://sniyaz.weebly.com/' },
     {
       label: 'CV',
       href: 'https://drive.google.com/file/d/1DvTKxZW81FwWALqZRovnGMieT6XrFA1v/view?usp=sharing',
