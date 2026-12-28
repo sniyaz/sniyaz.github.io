@@ -34,38 +34,38 @@ const years = Array.from(grouped.entries()).sort((a, b) => b[0] - a[0]);
     </p>
   </header>
 
+  <div class="filter-controls">
+    <div class="search-input-wrap">
+      <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input
+        type="search"
+        id="archive-search"
+        class="search-input"
+        placeholder="Filter posts by title, summary, or tag…"
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="tag-bar" id="archive-tags" role="group" aria-label="Filter by tag">
+      <button type="button" class="tag-pill active" data-tag="all">
+        All <span style="opacity: 0.6;">{posts.length}</span>
+      </button>
+      {
+        tags.map(({ tag, count }) => (
+          <button type="button" class="tag-pill" data-tag={tag.toLowerCase()}>
+            #{tag} <span style="opacity: 0.6;">{count}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
   {
     posts.length > 0 ? (
       <>
-        <div class="filter-controls">
-          <div class="search-input-wrap">
-            <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <path d="m21 21-4.3-4.3"></path>
-            </svg>
-            <input
-              type="search"
-              id="archive-search"
-              class="search-input"
-              placeholder="Filter posts by title, summary, or tag…"
-              autocomplete="off"
-            />
-          </div>
-
-          <div class="tag-bar" id="archive-tags" role="group" aria-label="Filter by tag">
-            <button type="button" class="tag-pill active" data-tag="all">
-              All <span style="opacity: 0.6;">{posts.length}</span>
-            </button>
-            {
-              tags.map(({ tag, count }) => (
-                <button type="button" class="tag-pill" data-tag={tag}>
-                  #{tag} <span style="opacity: 0.6;">{count}</span>
-                </button>
-              ))
-            }
-          </div>
-        </div>
-
         <div id="archive-list">
           {
             years.map(([year, yearPosts]) => (
@@ -80,7 +80,7 @@ const years = Array.from(grouped.entries()).sort((a, b) => b[0] - a[0]);
                         class="post-row"
                         data-post-item
                         data-search={searchBlob}
-                        data-tags={post.data.tags.join(',')}
+                        data-tags={post.data.tags.map((t) => t.toLowerCase()).join(',')}
                       >
                         <a href={withBase(`/writing/${post.id}`)} class="post-row-link">
                           <div class="post-row-top">
@@ -136,7 +136,7 @@ const years = Array.from(grouped.entries()).sort((a, b) => b[0] - a[0]);
     let activeTag = 'all';
 
     const params = new URLSearchParams(window.location.search);
-    const initialTag = params.get('tag');
+    const initialTag = params.get('tag')?.toLowerCase();
     const initialQuery = params.get('q');
     if (initialTag && tagButtons.some((b) => b.dataset.tag === initialTag)) {
       activeTag = initialTag;

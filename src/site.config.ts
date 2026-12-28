@@ -10,6 +10,7 @@ export const SITE = {
   nav: [
     { label: 'What is This?', href: '/about' },
   ],
+  tags: ['GenAI', 'robotics', 'teaching', 'life', 'political', 'misc'],
   socials: [
     { label: 'Personal Website', href: 'https://sniyaz.weebly.com/' },
     {
