@@ -20,7 +20,7 @@ When your writing lives in a folder of `.md` files inside a Git repository, you 
 
 ## Designing for calm reading
 
-Good minimalist typography is mostly about restraint. Pick a comfortable measure—roughly 60 to 70 characters per line—give paragraphs room to breathe, and let hierarchy come from subtle weight and contrast shifts rather than heavy decoration.
+Good minimalist typography is mostly about restraint. Pick a comfortable measure (roughly 60 to 70 characters per line), give paragraphs room to breathe, and let hierarchy come from subtle weight and contrast shifts rather than heavy decoration.
 
 > The best reading interface disappears the moment you start the second paragraph.
 

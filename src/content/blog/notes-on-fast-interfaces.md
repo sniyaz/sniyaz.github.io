@@ -1,6 +1,6 @@
 ---
 title: "Notes on fast, tactile interfaces"
-description: "Small engineering habits—zero-layout-shift themes, crisp transitions, and keyboard-first shortcuts—that make web apps feel instantaneous."
+description: "Small engineering habits (zero-layout-shift themes, crisp transitions, and keyboard-first shortcuts) that make web apps feel instantaneous."
 pubDate: 2026-11-14
 tags: ["design", "engineering", "css"]
 featured: true
@@ -22,7 +22,7 @@ If your site supports light and dark themes, never wait for a client-side framew
 })();
 ```
 
-Because this executes before the browser paints the body, the very first frame uses the exact right palette—including dual-theme syntax-highlighted code blocks.
+Because this executes before the browser paints the body, the very first frame uses the exact right palette, including dual-theme syntax-highlighted code blocks.
 
 ## Dual-theme syntax highlighting without JS
 

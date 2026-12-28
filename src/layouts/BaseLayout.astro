@@ -18,10 +18,10 @@ const {
 } = Astro.props;
 
 const pageTitle = title
-  ? `${title} — ${SITE.title}`
+  ? `${title} | ${SITE.title}`
   : SITE.title === SITE.author
     ? SITE.title
-    : `${SITE.title} — ${SITE.author}`;
+    : `${SITE.title}: ${SITE.author}`;
 const pathname = Astro.url.pathname;
 const containerClass =
   container === 'full'

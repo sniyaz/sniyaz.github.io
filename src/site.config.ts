@@ -5,7 +5,7 @@ export const SITE = {
   location: 'San Francisco Bay Area',
   tagline: 'Notes on robotics, motion planning, teaching, and software.',
   description:
-    'Personal blog of Sherdil Niyaz — Roboticist and Computer Science Lecturer based in the San Francisco Bay Area.',
+    'Personal blog of Sherdil Niyaz: Roboticist and Computer Science Lecturer based in the San Francisco Bay Area.',
   url: 'https://sniyaz.github.io/blog',
   nav: [
     { label: 'What is This?', href: '/about' },

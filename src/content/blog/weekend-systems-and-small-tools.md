@@ -9,7 +9,7 @@ Some of the software I use most every week took less than an afternoon to write:
 
 ## The trap of premature architecture
 
-Whenever I start a side project with a grand blueprint—user accounts, multi-tenant dashboards, a plugin marketplace—it usually stalls before week two. Complexity compounds before usefulness even arrives.
+Whenever I start a side project with a grand blueprint (user accounts, multi-tenant dashboards, a plugin marketplace), it usually stalls before week two. Complexity compounds before usefulness even arrives.
 
 By contrast, a **small tool** solves one concrete irritation right now:
 
