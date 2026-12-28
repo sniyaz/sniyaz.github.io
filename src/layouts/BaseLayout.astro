@@ -66,7 +66,6 @@ const containerClass =
               const normalizedTarget = target.replace(/\/+$/, '') || '/';
               const isCurrent =
                 normalizedPath === normalizedTarget ||
-                (item.href === '/' && normalizedPath.startsWith(withBase('/writing') + '/')) ||
                 (item.href !== '/' && normalizedPath.startsWith(normalizedTarget + '/'));
               return (
                 <a
@@ -226,7 +225,7 @@ const containerClass =
       const withBasePath = (p: string) => `${basePath}${p}`;
 
       const quickPages = [
-        { title: 'Writing', sub: 'Browse archive & filter by tags', meta: 'Page', href: withBasePath('/') },
+        { title: 'Home', sub: 'Browse writing & filter by tags', meta: 'Page', href: withBasePath('/') },
         { title: 'About', sub: 'Background, colophon, and links', meta: 'Page', href: withBasePath('/about') },
         { title: 'Toggle Theme', sub: 'Switch between light and dark mode', meta: 'Action', action: () => { toggleTheme(); closeSearch(); } },
       ];
