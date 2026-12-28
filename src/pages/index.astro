@@ -22,89 +22,107 @@ const years = Array.from(grouped.entries()).sort((a, b) => b[0] - a[0]);
       Quiet Thoughts
     </h1>
     <p style="margin: 0; color: var(--ink-secondary); font-size: 0.96rem;">
-      <span id="post-count">{posts.length}</span> {posts.length === 1 ? 'post' : 'posts'}: filter by keyword or topic.
+      {
+        posts.length > 0 ? (
+          <>
+            <span id="post-count">{posts.length}</span> {posts.length === 1 ? 'post' : 'posts'}: filter by keyword or topic.
+          </>
+        ) : (
+          'Nothing posted yet.'
+        )
+      }
     </p>
   </header>
 
-  <div class="filter-controls">
-    <div class="search-input-wrap">
-      <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="11" cy="11" r="8"></circle>
-        <path d="m21 21-4.3-4.3"></path>
-      </svg>
-      <input
-        type="search"
-        id="archive-search"
-        class="search-input"
-        placeholder="Filter posts by title, summary, or tag…"
-        autocomplete="off"
-      />
-    </div>
+  {
+    posts.length > 0 ? (
+      <>
+        <div class="filter-controls">
+          <div class="search-input-wrap">
+            <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              type="search"
+              id="archive-search"
+              class="search-input"
+              placeholder="Filter posts by title, summary, or tag…"
+              autocomplete="off"
+            />
+          </div>
 
-    <div class="tag-bar" id="archive-tags" role="group" aria-label="Filter by tag">
-      <button type="button" class="tag-pill active" data-tag="all">
-        All <span style="opacity: 0.6;">{posts.length}</span>
-      </button>
-      {
-        tags.map(({ tag, count }) => (
-          <button type="button" class="tag-pill" data-tag={tag}>
-            #{tag} <span style="opacity: 0.6;">{count}</span>
-          </button>
-        ))
-      }
-    </div>
-  </div>
+          <div class="tag-bar" id="archive-tags" role="group" aria-label="Filter by tag">
+            <button type="button" class="tag-pill active" data-tag="all">
+              All <span style="opacity: 0.6;">{posts.length}</span>
+            </button>
+            {
+              tags.map(({ tag, count }) => (
+                <button type="button" class="tag-pill" data-tag={tag}>
+                  #{tag} <span style="opacity: 0.6;">{count}</span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
 
-  <div id="archive-list">
-    {
-      years.map(([year, yearPosts]) => (
-        <section class="year-group" data-year-group={year}>
-          <h2 class="year-heading">{year}</h2>
-          <ul class="post-list">
-            {yearPosts.map((post) => {
-              const rt = getReadingTime(post.body);
-              const searchBlob = `${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`.toLowerCase();
-              return (
-                <li
-                  class="post-row"
-                  data-post-item
-                  data-search={searchBlob}
-                  data-tags={post.data.tags.join(',')}
-                >
-                  <a href={withBase(`/writing/${post.id}`)} class="post-row-link">
-                    <div class="post-row-top">
-                      <h3 class="post-row-title">
-                        {post.data.title}
-                        {post.data.draft && <span class="draft-badge">Draft</span>}
-                      </h3>
-                      <time
-                        class="post-row-date"
-                        datetime={post.data.pubDate.toISOString()}
+        <div id="archive-list">
+          {
+            years.map(([year, yearPosts]) => (
+              <section class="year-group" data-year-group={year}>
+                <h2 class="year-heading">{year}</h2>
+                <ul class="post-list">
+                  {yearPosts.map((post) => {
+                    const rt = getReadingTime(post.body);
+                    const searchBlob = `${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`.toLowerCase();
+                    return (
+                      <li
+                        class="post-row"
+                        data-post-item
+                        data-search={searchBlob}
+                        data-tags={post.data.tags.join(',')}
                       >
-                        {formatDate(post.data.pubDate, 'short')}
-                      </time>
-                    </div>
-                    <p class="post-row-desc">{post.data.description}</p>
-                    <div class="post-row-meta">
-                      <span>{rt.label}</span>
-                      {post.data.tags.map((tag) => (
-                        <span class="tag-pill">#{tag}</span>
-                      ))}
-                    </div>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))
-    }
-  </div>
+                        <a href={withBase(`/writing/${post.id}`)} class="post-row-link">
+                          <div class="post-row-top">
+                            <h3 class="post-row-title">
+                              {post.data.title}
+                              {post.data.draft && <span class="draft-badge">Draft</span>}
+                            </h3>
+                            <time
+                              class="post-row-date"
+                              datetime={post.data.pubDate.toISOString()}
+                            >
+                              {formatDate(post.data.pubDate, 'short')}
+                            </time>
+                          </div>
+                          <p class="post-row-desc">{post.data.description}</p>
+                          <div class="post-row-meta">
+                            <span>{rt.label}</span>
+                            {post.data.tags.map((tag) => (
+                              <span class="tag-pill">#{tag}</span>
+                            ))}
+                          </div>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))
+          }
+        </div>
 
-  <div id="archive-empty" style="display: none; padding: 48px 0; text-align: center; color: var(--ink-muted);">
-    <p style="margin: 0 0 12px;">No posts match your current filter.</p>
-    <button type="button" class="btn btn-sm" id="reset-filters-btn">Clear filters</button>
-  </div>
+        <div id="archive-empty" style="display: none; padding: 48px 0; text-align: center; color: var(--ink-muted);">
+          <p style="margin: 0 0 12px;">No posts match your current filter.</p>
+          <button type="button" class="btn btn-sm" id="reset-filters-btn">Clear filters</button>
+        </div>
+      </>
+    ) : (
+      <div style="padding: 40px 0; border-top: 1px solid var(--border); color: var(--ink-secondary);">
+        <p style="margin: 0;">First post coming soon :)</p>
+      </div>
+    )
+  }
 
   <script>
     const searchInput = document.getElementById('archive-search') as HTMLInputElement | null;
