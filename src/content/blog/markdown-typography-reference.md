@@ -9,7 +9,7 @@ This reference post demonstrates every typographic element styled in the blog. U
 
 ## Inline formatting and links
 
-Standard prose supports **strong emphasis**, *italic nuance*, `inline code snippets`, and clean [underlined links](/blog/writing) with subtle accent underlines that brighten on hover.
+Standard prose supports **strong emphasis**, *italic nuance*, `inline code snippets`, and clean [underlined links](/blog/) with subtle accent underlines that brighten on hover.
 
 ### Blockquotes
 
@@ -61,7 +61,6 @@ npm run preview # Preview the production build locally
 | Blog posts | `src/content/blog/*.md` | Astro Content Collections with Zod schema |
 | Command search | `/search.json` | Static build-time JSON index for `⌘K` |
 | RSS feed | `/rss.xml` | Auto-generated via `@astrojs/rss` |
-| Draft Studio | `/studio` | Split-pane Markdown editor with live preview |
 
 ## Lists and nesting
 

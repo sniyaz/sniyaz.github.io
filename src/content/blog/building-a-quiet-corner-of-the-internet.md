@@ -15,7 +15,7 @@ A personal blog is an antidote to that noise. When you control the HTML, CSS, an
 When your writing lives in a folder of `.md` files inside a Git repository, you gain a few quiet superpowers:
 
 - **Zero lock-in.** Plain text from 1995 still opens cleanly today; plain text from 2026 will open cleanly in 2056.
-- **Offline-first workflow.** Draft on a plane, edit in your favorite editor, or use the built-in [Draft Studio](/blog/studio) with live preview.
+- **Offline-first workflow.** Draft on a plane, edit in your favorite editor, and commit straight to Git.
 - **Instant builds.** Static HTML has no database cold starts and no runtime surprises.
 
 ## Designing for calm reading
@@ -47,4 +47,4 @@ tags: ["notes"]
 Write your post in standard Markdown here.
 ```
 
-Or open [/studio](/blog/studio) while running `npm run dev` to compose with a live side-by-side preview and save directly into `src/content/blog/`.
+Push to `main` and GitHub Actions automatically rebuilds and publishes the site.

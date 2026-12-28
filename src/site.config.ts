@@ -9,8 +9,7 @@ export const SITE = {
   email: 'hello@example.com',
   location: 'San Francisco, CA',
   nav: [
-    { label: 'Writing', href: '/writing' },
-    { label: 'Studio', href: '/studio' },
+    { label: 'Writing', href: '/' },
     { label: 'About', href: '/about' },
   ],
   socials: [

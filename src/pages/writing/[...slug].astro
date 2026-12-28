@@ -32,7 +32,7 @@ const hasToc = tocHeadings.length >= 2;
   <div class:list={['article-shell', { 'no-toc': !hasToc }]}>
     <article id="article-content">
       <header class="article-header">
-        <a href={withBase('/writing')} class="back-link">
+        <a href={withBase('/')} class="back-link">
           <span aria-hidden="true">←</span> Back to writing
         </a>
 
@@ -64,7 +64,7 @@ const hasToc = tocHeadings.length >= 2;
           post.data.tags.length > 0 && (
             <div class="article-tags">
               {post.data.tags.map((tag) => (
-                <a href={withBase(`/writing?tag=${encodeURIComponent(tag)}`)} class="tag-pill">
+                <a href={withBase(`/?tag=${encodeURIComponent(tag)}`)} class="tag-pill">
                   #{tag}
                 </a>
               ))}
