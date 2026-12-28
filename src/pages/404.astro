@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/url';
+---
+
+<BaseLayout title="404">
+  <div style="padding: 64px 0; text-align: center;">
+    <p class="eyebrow" style="justify-content: center;">Error 404</p>
+    <h1 style="margin: 12px 0 10px; font-size: 2rem; font-weight: 640; letter-spacing: -0.03em;">
+      Page not found
+    </h1>
+    <p style="margin: 0 0 24px; color: var(--ink-secondary);">
+      The page you’re looking for doesn’t exist or has been moved.
+    </p>
+    <a href={withBase('/')} class="btn btn-primary">Return home</a>
+  </div>
+</BaseLayout>

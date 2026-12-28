@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+import { withBase } from '../lib/url';
+---
+
+<BaseLayout title="About" description={`About ${SITE.author} and ${SITE.title}.`}>
+  <header style="margin-bottom: 32px;">
+    <h1 style="margin: 0 0 10px; font-size: 1.85rem; font-weight: 640; letter-spacing: -0.03em;">
+      About
+    </h1>
+    <p style="margin: 0; color: var(--ink-secondary); font-size: 1rem;">
+      {SITE.author} — {SITE.role} based in {SITE.location}.
+    </p>
+  </header>
+
+  <div class="prose">
+    <p>
+      Welcome to <strong>{SITE.title}</strong>, a quiet home on the web for long-form notes,
+      engineering deep dives, and thoughts on building calm, fast software.
+    </p>
+
+    <h2>How this site is built</h2>
+    <p>
+      This blog is powered by <strong>Astro</strong> and plain local Markdown files stored in
+      <code>src/content/blog/</code>. There is no external CMS, no tracking script, and minimal
+      client-side JavaScript—only what enhances reading and writing:
+    </p>
+    <ul>
+      <li><strong>Typography:</strong> Variable Inter for reading and JetBrains Mono for code.</li>
+      <li><strong>Highlighting:</strong> Build-time Shiki syntax highlighting with light and dark palettes.</li>
+      <li><strong>Navigation:</strong> Instant <code>⌘K</code> command search, tag filters, interactive table of contents, and RSS.</li>
+      <li><strong>Writing:</strong> A built-in <a href={withBase('/studio')}>Draft Studio</a> with live Markdown preview and local file saving.</li>
+    </ul>
+
+    <h2>Make it yours</h2>
+    <p>
+      To personalize this blog, edit <code>src/site.config.ts</code> with your name, bio, and links,
+      then drop new <code>.md</code> posts into <code>src/content/blog/</code> (or compose them
+      directly in <a href={withBase('/studio')}>/studio</a>).
+    </p>
+
+    <h2>Get in touch</h2>
+    <p>
+      Say hello at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>, or subscribe via the
+      <a href={withBase('/rss.xml')}>RSS feed</a>.
+    </p>
+  </div>
+</BaseLayout>

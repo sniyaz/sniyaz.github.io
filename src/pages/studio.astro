@@ -1,0 +1,899 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Draft Studio"
+  description="Local Markdown writer with live preview, frontmatter builder, and export."
+  container="full"
+>
+  <div class="studio-wrap">
+    <div class="studio-topbar">
+      <div class="studio-topbar-left">
+        <h1 class="studio-heading">Studio</h1>
+        <select id="studio-draft-select" class="studio-select" aria-label="Select draft or post">
+          <option value="__new__">Untitled draft</option>
+        </select>
+        <button type="button" class="btn btn-sm" id="studio-new-btn">+ New</button>
+        <span class="studio-save-state" id="studio-status">Autosaved</span>
+      </div>
+
+      <div class="studio-topbar-right">
+        <div class="studio-segmented" role="group" aria-label="Editor layout">
+          <button type="button" class="seg-btn active" data-mode="split">Split</button>
+          <button type="button" class="seg-btn" data-mode="write">Write</button>
+          <button type="button" class="seg-btn" data-mode="preview">Preview</button>
+        </div>
+
+        <span class="studio-stats" id="studio-stats">0 words · 1 min read</span>
+
+        <button type="button" class="btn btn-sm" id="studio-copy-btn">Copy .md</button>
+        <button type="button" class="btn btn-sm" id="studio-download-btn">Download .md</button>
+        <button
+          type="button"
+          class="btn btn-sm btn-accent"
+          id="studio-local-save-btn"
+          style="display: none;"
+        >
+          Save to blog
+        </button>
+      </div>
+    </div>
+
+    <div class="studio-toast" id="studio-toast" role="status" aria-live="polite"></div>
+
+    <details class="studio-meta-panel" open>
+      <summary class="studio-meta-summary">
+        <span>Frontmatter</span>
+        <span class="studio-meta-hint">Title, slug, date, tags</span>
+      </summary>
+      <div class="studio-meta-grid">
+        <label class="studio-field span-2">
+          <span>Title</span>
+          <input type="text" id="fm-title" placeholder="Designing calm software" />
+        </label>
+        <label class="studio-field">
+          <span>Slug</span>
+          <input type="text" id="fm-slug" placeholder="designing-calm-software" />
+        </label>
+        <label class="studio-field">
+          <span>Publish Date</span>
+          <input type="date" id="fm-date" />
+        </label>
+        <label class="studio-field span-2">
+          <span>Description</span>
+          <input
+            type="text"
+            id="fm-description"
+            placeholder="A short summary shown on the homepage and in RSS."
+          />
+        </label>
+        <label class="studio-field">
+          <span>Tags (comma-separated)</span>
+          <input type="text" id="fm-tags" placeholder="design, craft, notes" />
+        </label>
+        <label class="studio-field studio-checkbox-field">
+          <span>Visibility</span>
+          <div class="studio-checkbox-row">
+            <input type="checkbox" id="fm-draft" />
+            <span>Mark as draft</span>
+          </div>
+        </label>
+      </div>
+    </details>
+
+    <div class="studio-panes" id="studio-panes" data-mode="split">
+      <section class="studio-pane studio-editor-pane" aria-label="Markdown editor">
+        <div class="editor-toolbar">
+          <button type="button" class="tool-btn" data-insert="h2" title="Heading 2">H2</button>
+          <button type="button" class="tool-btn" data-insert="h3" title="Heading 3">H3</button>
+          <span class="tool-sep"></span>
+          <button type="button" class="tool-btn" data-insert="bold" title="Bold (⌘B)"><strong>B</strong></button>
+          <button type="button" class="tool-btn" data-insert="italic" title="Italic (⌘I)"><em>I</em></button>
+          <button type="button" class="tool-btn" data-insert="code" title="Inline code">&lt;/&gt;</button>
+          <span class="tool-sep"></span>
+          <button type="button" class="tool-btn" data-insert="codeblock" title="Code block">Block</button>
+          <button type="button" class="tool-btn" data-insert="quote" title="Blockquote">Quote</button>
+          <button type="button" class="tool-btn" data-insert="list" title="Bullet list">List</button>
+          <button type="button" class="tool-btn" data-insert="link" title="Link">Link</button>
+        </div>
+        <textarea
+          id="studio-editor"
+          class="studio-textarea"
+          spellcheck="true"
+          placeholder="Start writing in Markdown…"
+        ></textarea>
+      </section>
+
+      <section class="studio-pane studio-preview-pane" aria-label="Live preview">
+        <div class="preview-header-bar">Live Preview</div>
+        <div class="preview-scroll">
+          <article class="preview-article">
+            <header class="article-header" style="margin-bottom: 24px; padding-bottom: 20px;">
+              <h1 class="article-title" id="preview-title" style="font-size: 1.85rem;">Untitled Draft</h1>
+              <p class="article-description" id="preview-desc" style="font-size: 0.98rem;"></p>
+              <div class="article-meta" id="preview-meta"></div>
+              <div class="article-tags" id="preview-tags"></div>
+            </header>
+            <div class="prose" id="preview-body"></div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <style>
+    .studio-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .studio-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .studio-topbar-left,
+    .studio-topbar-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .studio-heading {
+      margin: 0 4px 0 0;
+      font-size: 1.15rem;
+      font-weight: 640;
+      letter-spacing: -0.025em;
+    }
+
+    .studio-select {
+      height: 30px;
+      max-width: 220px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .studio-select:focus {
+      border-color: var(--accent);
+    }
+
+    .studio-save-state,
+    .studio-stats {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      padding: 0 4px;
+    }
+
+    .studio-segmented {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      padding: 2px;
+    }
+
+    .seg-btn {
+      height: 24px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--bg);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .studio-toast {
+      display: none;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+      background: var(--accent-soft);
+      color: var(--ink);
+      font-size: 0.84rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .studio-toast.show {
+      display: flex;
+    }
+
+    .studio-toast a {
+      color: var(--accent);
+      font-weight: 550;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .studio-meta-panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+    }
+
+    .studio-meta-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .studio-meta-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .studio-meta-hint {
+      font-weight: 400;
+      color: var(--ink-muted);
+      font-size: 0.76rem;
+    }
+
+    .studio-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px 12px;
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .studio-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .studio-field.span-2 {
+      grid-column: span 2;
+    }
+
+    .studio-field input[type='text'],
+    .studio-field input[type='date'] {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    .studio-field input:focus {
+      border-color: var(--accent);
+    }
+
+    .studio-checkbox-row {
+      height: 34px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-secondary);
+      font-size: 0.82rem;
+    }
+
+    .studio-panes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      min-height: 62vh;
+    }
+
+    .studio-panes[data-mode='write'] {
+      grid-template-columns: 1fr;
+    }
+
+    .studio-panes[data-mode='write'] .studio-preview-pane {
+      display: none;
+    }
+
+    .studio-panes[data-mode='preview'] {
+      grid-template-columns: 1fr;
+    }
+
+    .studio-panes[data-mode='preview'] .studio-editor-pane {
+      display: none;
+    }
+
+    .studio-pane {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      overflow: hidden;
+      min-height: 540px;
+    }
+
+    .editor-toolbar,
+    .preview-header-bar {
+      height: 40px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 0.76rem;
+      font-weight: 550;
+      color: var(--ink-muted);
+    }
+
+    .tool-btn {
+      height: 26px;
+      padding: 0 8px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .tool-btn:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+
+    .tool-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      margin: 0 4px;
+    }
+
+    .studio-textarea {
+      flex: 1;
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 20px 22px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      line-height: 1.75;
+    }
+
+    .preview-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px;
+      max-height: 70vh;
+    }
+
+    .preview-article {
+      max-width: 68ch;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 900px) {
+      .studio-meta-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .studio-panes[data-mode='split'] {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .studio-meta-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .studio-field.span-2 {
+        grid-column: span 1;
+      }
+    }
+  </style>
+
+  <script>
+    import { marked } from 'marked';
+    import DOMPurify from 'dompurify';
+
+    marked.setOptions({ gfm: true, breaks: false });
+
+    const STORAGE_KEY = 'fieldnotes_studio_drafts_v1';
+
+    interface DraftState {
+      id: string;
+      title: string;
+      slug: string;
+      description: string;
+      pubDate: string;
+      tags: string;
+      draft: boolean;
+      body: string;
+      slugTouched?: boolean;
+      source?: 'local' | 'file';
+    }
+
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+
+    const starterDraft = (): DraftState => ({
+      id: 'draft-welcome',
+      title: 'A quiet note in progress',
+      slug: 'a-quiet-note-in-progress',
+      description: 'Drafting ideas locally with instant Markdown preview and clean frontmatter.',
+      pubDate: todayISO(),
+      tags: 'notes, craft',
+      draft: false,
+      body: `## Why write in Markdown?\n\nPlain text outlives platforms. A single \`.md\` file is portable, versionable in Git, and effortless to read ten years from now.\n\n### What you can do here\n\n- Edit frontmatter above and watch the preview update live.\n- Use toolbar shortcuts or \`⌘B\` / \`⌘I\` while writing.\n- Export as a ready-to-publish \`.md\` file—or save directly to \`src/content/blog/\` while running \`npm run dev\`.\n\n> Simplicity is about subtracting the obvious and adding the meaningful.\n\n\`\`\`ts\nexport function greet(reader: string) {\n  return \`Welcome, \${reader}.\`;\n}\n\`\`\`\n`,
+      slugTouched: false,
+      source: 'local',
+    });
+
+    const el = {
+      select: document.getElementById('studio-draft-select') as HTMLSelectElement,
+      newBtn: document.getElementById('studio-new-btn') as HTMLButtonElement,
+      status: document.getElementById('studio-status') as HTMLElement,
+      stats: document.getElementById('studio-stats') as HTMLElement,
+      copyBtn: document.getElementById('studio-copy-btn') as HTMLButtonElement,
+      downloadBtn: document.getElementById('studio-download-btn') as HTMLButtonElement,
+      localSaveBtn: document.getElementById('studio-local-save-btn') as HTMLButtonElement,
+      toast: document.getElementById('studio-toast') as HTMLElement,
+      panes: document.getElementById('studio-panes') as HTMLElement,
+      title: document.getElementById('fm-title') as HTMLInputElement,
+      slug: document.getElementById('fm-slug') as HTMLInputElement,
+      date: document.getElementById('fm-date') as HTMLInputElement,
+      desc: document.getElementById('fm-description') as HTMLInputElement,
+      tags: document.getElementById('fm-tags') as HTMLInputElement,
+      draft: document.getElementById('fm-draft') as HTMLInputElement,
+      editor: document.getElementById('studio-editor') as HTMLTextAreaElement,
+      pTitle: document.getElementById('preview-title') as HTMLElement,
+      pDesc: document.getElementById('preview-desc') as HTMLElement,
+      pMeta: document.getElementById('preview-meta') as HTMLElement,
+      pTags: document.getElementById('preview-tags') as HTMLElement,
+      pBody: document.getElementById('preview-body') as HTMLElement,
+    };
+
+    function slugify(str: string): string {
+      return str
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '') || 'untitled-post';
+    }
+
+    function parseFrontmatter(raw: string, fallbackSlug: string): DraftState {
+      const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(raw);
+      if (!match) {
+        return {
+          id: `file:${fallbackSlug}`,
+          title: fallbackSlug,
+          slug: fallbackSlug,
+          description: '',
+          pubDate: todayISO(),
+          tags: '',
+          draft: false,
+          body: raw,
+          slugTouched: true,
+          source: 'file',
+        };
+      }
+
+      const fm = match[1];
+      const body = match[2].trimStart();
+      const getVal = (key: string) => {
+        const m = new RegExp(`^${key}:\\s*(.+)$`, 'm').exec(fm);
+        if (!m) return '';
+        return m[1].trim().replace(/^['"]|['"]$/g, '');
+      };
+
+      const tagsRaw = getVal('tags');
+      let tags = '';
+      if (tagsRaw.startsWith('[')) {
+        tags = tagsRaw
+          .slice(1, -1)
+          .split(',')
+          .map((t) => t.trim().replace(/^['"]|['"]$/g, ''))
+          .filter(Boolean)
+          .join(', ');
+      } else {
+        tags = tagsRaw;
+      }
+
+      return {
+        id: `file:${fallbackSlug}`,
+        title: getVal('title') || fallbackSlug,
+        slug: fallbackSlug,
+        description: getVal('description'),
+        pubDate: getVal('pubDate').slice(0, 10) || todayISO(),
+        tags,
+        draft: getVal('draft') === 'true',
+        body,
+        slugTouched: true,
+        source: 'file',
+      };
+    }
+
+    function buildMarkdownFile(state: DraftState): string {
+      const tagList = state.tags
+        .split(',')
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean);
+
+      const safeStr = (s: string) => JSON.stringify(s.trim());
+      const lines = [
+        '---',
+        `title: ${safeStr(state.title || 'Untitled')}`,
+        `description: ${safeStr(state.description || '')}`,
+        `pubDate: ${state.pubDate || todayISO()}`,
+        `tags: [${tagList.map((t) => JSON.stringify(t)).join(', ')}]`,
+      ];
+      if (state.draft) lines.push('draft: true');
+      lines.push('---', '', state.body.trimEnd(), '');
+      return lines.join('\n');
+    }
+
+    let localDrafts: DraftState[] = [];
+    let repoPosts: DraftState[] = [];
+    let current: DraftState = starterDraft();
+
+    function loadLocalDrafts(): DraftState[] {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [starterDraft()];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [starterDraft()];
+      } catch {
+        return [starterDraft()];
+      }
+    }
+
+    function persistLocalDrafts() {
+      if (current.source !== 'file') {
+        const idx = localDrafts.findIndex((d) => d.id === current.id);
+        if (idx >= 0) localDrafts[idx] = { ...current };
+        else localDrafts.unshift({ ...current });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(localDrafts));
+      }
+      el.status.textContent = 'Autosaved';
+    }
+
+    function populateSelect() {
+      el.select.innerHTML = '';
+
+      const localGroup = document.createElement('optgroup');
+      localGroup.label = 'Browser Drafts';
+      for (const d of localDrafts) {
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = d.title || 'Untitled draft';
+        localGroup.appendChild(opt);
+      }
+      el.select.appendChild(localGroup);
+
+      if (repoPosts.length > 0) {
+        const repoGroup = document.createElement('optgroup');
+        repoGroup.label = 'Blog Files (src/content/blog)';
+        for (const p of repoPosts) {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = `${p.slug}.md`;
+          repoGroup.appendChild(opt);
+        }
+        el.select.appendChild(repoGroup);
+      }
+
+      el.select.value = current.id;
+    }
+
+    function applyStateToInputs(state: DraftState) {
+      el.title.value = state.title;
+      el.slug.value = state.slug;
+      el.date.value = state.pubDate;
+      el.desc.value = state.description;
+      el.tags.value = state.tags;
+      el.draft.checked = state.draft;
+      el.editor.value = state.body;
+      renderPreview();
+    }
+
+    function readInputsIntoState() {
+      current.title = el.title.value;
+      if (!current.slugTouched) {
+        current.slug = slugify(current.title);
+        el.slug.value = current.slug;
+      } else {
+        current.slug = el.slug.value;
+      }
+      current.pubDate = el.date.value || todayISO();
+      current.description = el.desc.value;
+      current.tags = el.tags.value;
+      current.draft = el.draft.checked;
+      current.body = el.editor.value;
+    }
+
+    function renderPreview() {
+      el.pTitle.textContent = current.title.trim() || 'Untitled Draft';
+      el.pDesc.textContent = current.description.trim();
+      el.pDesc.style.display = current.description.trim() ? '' : 'none';
+
+      const words = current.body.trim() ? current.body.trim().split(/\s+/).length : 0;
+      const mins = Math.max(1, Math.round(words / 220));
+      el.stats.textContent = `${words} words · ${mins} min read`;
+
+      const dateFormatted = current.pubDate
+        ? new Intl.DateTimeFormat('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            timeZone: 'UTC',
+          }).format(new Date(current.pubDate + 'T00:00:00Z'))
+        : '';
+
+      el.pMeta.textContent = [dateFormatted, `${mins} min read`, current.draft ? 'Draft' : '']
+        .filter(Boolean)
+        .join(' · ');
+
+      const tags = current.tags
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+      el.pTags.innerHTML = '';
+      for (const tag of tags) {
+        const span = document.createElement('span');
+        span.className = 'tag-pill';
+        span.textContent = `#${tag}`;
+        el.pTags.appendChild(span);
+      }
+
+      const rawHtml = marked.parse(current.body) as string;
+      el.pBody.innerHTML = DOMPurify.sanitize(rawHtml);
+    }
+
+    let saveTimer: number | undefined;
+    function onContentChange() {
+      readInputsIntoState();
+      renderPreview();
+      el.status.textContent = 'Saving…';
+      window.clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(() => {
+        persistLocalDrafts();
+        populateSelect();
+      }, 280);
+    }
+
+    function showToast(html: string) {
+      el.toast.innerHTML = html;
+      el.toast.classList.add('show');
+      window.setTimeout(() => el.toast.classList.remove('show'), 4500);
+    }
+
+    // Bind frontmatter & editor inputs
+    [el.title, el.date, el.desc, el.tags, el.draft, el.editor].forEach((input) => {
+      input.addEventListener('input', onContentChange);
+    });
+
+    el.slug.addEventListener('input', () => {
+      current.slugTouched = true;
+      onContentChange();
+    });
+
+    // Layout mode switcher
+    document.querySelectorAll<HTMLButtonElement>('.seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode || 'split';
+        el.panes.dataset.mode = mode;
+        document.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    // Formatting toolbar helpers
+    function insertSnippet(type: string) {
+      const ta = el.editor;
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const selected = ta.value.slice(start, end);
+
+      let replacement = selected;
+      let cursorOffset = 0;
+
+      switch (type) {
+        case 'h2':
+          replacement = `\n## ${selected || 'Section heading'}\n`;
+          break;
+        case 'h3':
+          replacement = `\n### ${selected || 'Subheading'}\n`;
+          break;
+        case 'bold':
+          replacement = `**${selected || 'bold text'}**`;
+          cursorOffset = selected ? 0 : -2;
+          break;
+        case 'italic':
+          replacement = `*${selected || 'italic text'}*`;
+          cursorOffset = selected ? 0 : -1;
+          break;
+        case 'code':
+          replacement = `\`${selected || 'code'}\``;
+          cursorOffset = selected ? 0 : -1;
+          break;
+        case 'codeblock':
+          replacement = `\n\`\`\`ts\n${selected || '// code here'}\n\`\`\`\n`;
+          break;
+        case 'quote':
+          replacement = `\n> ${selected || 'A thoughtful quote.'}\n`;
+          break;
+        case 'list':
+          replacement = `\n- ${selected || 'First item'}\n- Second item\n`;
+          break;
+        case 'link':
+          replacement = `[${selected || 'link text'}](https://example.com)`;
+          break;
+      }
+
+      ta.setRangeText(replacement, start, end, 'end');
+      if (cursorOffset) {
+        const pos = ta.selectionEnd + cursorOffset;
+        ta.setSelectionRange(pos, pos);
+      }
+      ta.focus();
+      onContentChange();
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-insert]').forEach((btn) => {
+      btn.addEventListener('click', () => insertSnippet(btn.dataset.insert || ''));
+    });
+
+    el.editor.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        insertSnippet('bold');
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'i') {
+        e.preventDefault();
+        insertSnippet('italic');
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = el.editor.selectionStart;
+        el.editor.setRangeText('  ', start, el.editor.selectionEnd, 'end');
+        onContentChange();
+      }
+    });
+
+    // Draft selector & New draft
+    el.select.addEventListener('change', () => {
+      const id = el.select.value;
+      const found =
+        localDrafts.find((d) => d.id === id) || repoPosts.find((p) => p.id === id);
+      if (found) {
+        current = { ...found };
+        applyStateToInputs(current);
+      }
+    });
+
+    el.newBtn.addEventListener('click', () => {
+      const id = `draft-${Date.now()}`;
+      current = {
+        id,
+        title: '',
+        slug: '',
+        description: '',
+        pubDate: todayISO(),
+        tags: '',
+        draft: false,
+        body: '',
+        slugTouched: false,
+        source: 'local',
+      };
+      localDrafts.unshift(current);
+      persistLocalDrafts();
+      populateSelect();
+      applyStateToInputs(current);
+      el.title.focus();
+    });
+
+    // Copy & Download .md
+    el.copyBtn.addEventListener('click', async () => {
+      const md = buildMarkdownFile(current);
+      await navigator.clipboard.writeText(md);
+      showToast('Copied full Markdown with frontmatter to clipboard.');
+    });
+
+    el.downloadBtn.addEventListener('click', () => {
+      const md = buildMarkdownFile(current);
+      const filename = `${slugify(current.slug || current.title)}.md`;
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded <code>${filename}</code>. Drop it into <code>src/content/blog/</code> to publish.`);
+    });
+
+    // Local dev server save integration (only appears during `npm run dev`)
+    const studioBase = document.documentElement.dataset.base || '';
+    async function initLocalApi() {
+      try {
+        const statusRes = await fetch(`${studioBase}/api/studio/status`);
+        if (!statusRes.ok) return;
+        const data = await statusRes.json();
+        if (!data.localWriteEnabled) return;
+
+        el.localSaveBtn.style.display = 'inline-flex';
+
+        const postsRes = await fetch(`${studioBase}/api/studio/posts`);
+        if (postsRes.ok) {
+          const { posts } = await postsRes.json();
+          repoPosts = posts.map((p: { slug: string; raw: string }) =>
+            parseFrontmatter(p.raw, p.slug)
+          );
+          populateSelect();
+        }
+      } catch {
+        // Static build: keep Download / Copy only
+      }
+    }
+
+    el.localSaveBtn.addEventListener('click', async () => {
+      const slug = slugify(current.slug || current.title);
+      el.slug.value = slug;
+      current.slug = slug;
+      const content = buildMarkdownFile(current);
+
+      try {
+        const res = await fetch(`${studioBase}/api/studio/save`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug, content }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(`Could not save: ${data.error || 'Unknown error'}`);
+          return;
+        }
+        showToast(
+          `<span>Saved to <code>${data.file}</code></span><a href="${data.url}">View live post →</a>`
+        );
+        await initLocalApi();
+      } catch {
+        showToast('Local save is only available while running the Astro dev server.');
+      }
+    });
+
+    // Boot
+    localDrafts = loadLocalDrafts();
+    current = { ...localDrafts[0] };
+    populateSelect();
+    applyStateToInputs(current);
+    initLocalApi();
+  </script>
+</BaseLayout>

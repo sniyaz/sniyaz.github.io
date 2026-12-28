@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+import { formatDate, getPublishedPosts, getReadingTime, getTagCounts } from '../lib/posts';
+import { withBase } from '../lib/url';
+
+const posts = await getPublishedPosts();
+const recentPosts = posts.slice(0, 6);
+const tags = getTagCounts(posts);
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="eyebrow">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>{SITE.author} · {SITE.role}</span>
+    </div>
+    <h1>{SITE.tagline}</h1>
+    <p class="hero-lead">
+      {SITE.description} Every post is written in plain Markdown, designed for calm reading,
+      and built to load instantly.
+    </p>
+    <div class="hero-actions">
+      <a href={withBase('/writing')} class="btn btn-primary">Browse all writing</a>
+      <a href={withBase('/studio')} class="btn">Open draft studio</a>
+      <a href={withBase('/rss.xml')} class="btn">RSS feed</a>
+    </div>
+  </section>
+
+  <section aria-labelledby="recent-heading">
+    <div class="section-header">
+      <h2 id="recent-heading" class="section-title">Recent Writing</h2>
+      <a href={withBase('/writing')} class="section-link">
+        All {posts.length} posts <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <ul class="post-list">
+      {
+        recentPosts.map((post) => {
+          const rt = getReadingTime(post.body);
+          return (
+            <li class="post-row">
+              <a href={withBase(`/writing/${post.id}`)} class="post-row-link">
+                <div class="post-row-top">
+                  <h3 class="post-row-title">
+                    {post.data.title}
+                    {post.data.draft && <span class="draft-badge">Draft</span>}
+                  </h3>
+                  <time
+                    class="post-row-date"
+                    datetime={post.data.pubDate.toISOString()}
+                  >
+                    {formatDate(post.data.pubDate, 'short')},{' '}
+                    {post.data.pubDate.getUTCFullYear()}
+                  </time>
+                </div>
+                <p class="post-row-desc">{post.data.description}</p>
+                <div class="post-row-meta">
+                  <span>{rt.label}</span>
+                  {post.data.tags.map((tag) => (
+                    <span class="tag-pill">#{tag}</span>
+                  ))}
+                </div>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  {
+    tags.length > 0 && (
+      <section style="margin-top: 52px;" aria-labelledby="topics-heading">
+        <div class="section-header">
+          <h2 id="topics-heading" class="section-title">Topics</h2>
+        </div>
+        <div class="tag-bar">
+          {tags.map(({ tag, count }) => (
+            <a href={withBase(`/writing?tag=${encodeURIComponent(tag)}`)} class="tag-pill">
+              #{tag} <span style="opacity: 0.6;">{count}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

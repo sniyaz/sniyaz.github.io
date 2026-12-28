@@ -1,0 +1,409 @@
+---
+import '../styles/global.css';
+import { SITE } from '../site.config';
+import { BASE_PATH, withBase } from '../lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  container?: 'default' | 'wide' | 'full';
+  showProgress?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  container = 'default',
+  showProgress = false,
+} = Astro.props;
+
+const pageTitle = title ? `${title} — ${SITE.title}` : `${SITE.title} — ${SITE.author}`;
+const pathname = Astro.url.pathname;
+const containerClass =
+  container === 'full'
+    ? 'container-full'
+    : container === 'wide'
+      ? 'container-wide'
+      : 'container';
+---
+
+<!doctype html>
+<html lang="en" data-base={BASE_PATH}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${SITE.title} RSS Feed`}
+      href={withBase('/rss.xml')}
+    />
+    <script is:inline>
+      (function () {
+        const stored = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = stored || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class:list={[containerClass, 'site-header-inner']}>
+        <a href={withBase('/')} class="site-brand">
+          <span class="brand-mark" aria-hidden="true">F</span>
+          <span>{SITE.title}</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          {
+            SITE.nav.map((item) => {
+              const target = withBase(item.href);
+              const normalizedPath = pathname.replace(/\/+$/, '') || '/';
+              const normalizedTarget = target.replace(/\/+$/, '') || '/';
+              const isCurrent =
+                normalizedPath === normalizedTarget ||
+                (item.href !== '/' && normalizedPath.startsWith(normalizedTarget + '/'));
+              return (
+                <a
+                  href={target}
+                  class="nav-link"
+                  aria-current={isCurrent ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+              );
+            })
+          }
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="search-trigger"
+            id="open-search-btn"
+            aria-label="Search posts"
+            title="Search (⌘K)"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <span class="search-trigger-label">Search</span>
+            <kbd class="kbd">⌘K</kbd>
+          </button>
+
+          <a href={withBase('/rss.xml')} class="icon-btn" aria-label="RSS Feed" title="RSS Feed">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 11a9 9 0 0 1 9 9"></path>
+              <path d="M4 4a16 16 0 0 1 16 16"></path>
+              <circle cx="5" cy="19" r="1"></circle>
+            </svg>
+          </a>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="theme-toggle-btn"
+            aria-label="Toggle dark mode"
+            title="Toggle theme"
+          >
+            <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    {
+      showProgress && (
+        <div class="reading-progress-track" aria-hidden="true">
+          <div class="reading-progress-bar" id="reading-progress-bar" />
+        </div>
+      )
+    }
+
+    <main class="site-main">
+      <div class={containerClass}>
+        <slot />
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class:list={[containerClass, 'site-footer-inner']}>
+        <span>© {new Date().getFullYear()} {SITE.author}. Built with Astro.</span>
+        <div class="footer-links">
+          {
+            SITE.socials.map((s) => (
+              <a
+                href={withBase(s.href)}
+                target={s.href.startsWith('http') ? '_blank' : undefined}
+                rel={s.href.startsWith('http') ? 'noreferrer' : undefined}
+              >
+                {s.label}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </footer>
+
+    <!-- Command Palette Search Modal -->
+    <div class="cmd-backdrop" id="cmd-backdrop" role="dialog" aria-modal="true" aria-label="Search blog">
+      <div class="cmd-dialog">
+        <div class="cmd-input-row">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--ink-muted);" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            type="search"
+            id="cmd-input"
+            class="cmd-input"
+            placeholder="Search posts, tags, or pages…"
+            autocomplete="off"
+          />
+          <kbd class="kbd">ESC</kbd>
+        </div>
+        <div class="cmd-results" id="cmd-results"></div>
+        <div class="cmd-footer">
+          <span>Use ↑ ↓ to navigate · Enter to open</span>
+          <span>⌘K</span>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      :root[data-theme='dark'] .icon-moon {
+        display: none;
+      }
+      :root:not([data-theme='dark']) .icon-sun {
+        display: none;
+      }
+    </style>
+
+    <script>
+      // Theme Toggle
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+      }
+      themeBtn?.addEventListener('click', toggleTheme);
+
+      // Command Palette Search
+      interface SearchDoc {
+        slug: string;
+        title: string;
+        description: string;
+        tags: string[];
+        date: string;
+        readingTime: string;
+        url: string;
+      }
+
+      const backdrop = document.getElementById('cmd-backdrop');
+      const input = document.getElementById('cmd-input') as HTMLInputElement | null;
+      const resultsEl = document.getElementById('cmd-results');
+      const openBtn = document.getElementById('open-search-btn');
+
+      let searchDocs: SearchDoc[] | null = null;
+      let activeIndex = 0;
+      let currentItems: Array<{ title: string; sub: string; meta: string; href?: string; action?: () => void }> = [];
+
+      const basePath = document.documentElement.dataset.base || '';
+      const withBasePath = (p: string) => `${basePath}${p}`;
+
+      const quickPages = [
+        { title: 'All Writing', sub: 'Browse archive & filter by tags', meta: 'Page', href: withBasePath('/writing') },
+        { title: 'Draft Studio', sub: 'Write Markdown with live preview', meta: 'Tool', href: withBasePath('/studio') },
+        { title: 'About', sub: 'Background, colophon, and links', meta: 'Page', href: withBasePath('/about') },
+        { title: 'Toggle Theme', sub: 'Switch between light and dark mode', meta: 'Action', action: () => { toggleTheme(); closeSearch(); } },
+      ];
+
+      async function loadSearchIndex() {
+        if (searchDocs) return searchDocs;
+        try {
+          const res = await fetch(withBasePath('/search.json'));
+          searchDocs = await res.json();
+        } catch {
+          searchDocs = [];
+        }
+        return searchDocs!;
+      }
+
+      function escapeHtml(str: string) {
+        return str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]!));
+      }
+
+      function renderResults(query: string) {
+        if (!resultsEl) return;
+        const q = query.trim().toLowerCase();
+        const docs = searchDocs ?? [];
+
+        const matchedPosts = docs
+          .filter((d) => {
+            if (!q) return true;
+            return (
+              d.title.toLowerCase().includes(q) ||
+              d.description.toLowerCase().includes(q) ||
+              d.tags.some((t) => t.toLowerCase().includes(q))
+            );
+          })
+          .slice(0, 6)
+          .map((d) => ({
+            title: d.title,
+            sub: d.description,
+            meta: d.date,
+            href: d.url,
+          }));
+
+        const matchedPages = quickPages.filter(
+          (p) => !q || p.title.toLowerCase().includes(q) || p.sub.toLowerCase().includes(q)
+        );
+
+        currentItems = [...matchedPosts, ...matchedPages];
+        activeIndex = 0;
+
+        if (currentItems.length === 0) {
+          resultsEl.innerHTML = `<div class="cmd-empty">No matches for “${escapeHtml(query)}”</div>`;
+          return;
+        }
+
+        let html = '';
+        let idx = 0;
+        if (matchedPosts.length) {
+          html += `<div class="cmd-group-label">Articles</div>`;
+          for (const item of matchedPosts) {
+            html += `<button type="button" class="cmd-item${idx === 0 ? ' selected' : ''}" data-idx="${idx}">
+              <div>
+                <div class="cmd-item-title">${escapeHtml(item.title)}</div>
+                <div class="cmd-item-sub">${escapeHtml(item.sub)}</div>
+              </div>
+              <span class="cmd-item-meta">${escapeHtml(item.meta)}</span>
+            </button>`;
+            idx++;
+          }
+        }
+        if (matchedPages.length) {
+          html += `<div class="cmd-group-label">Quick Actions</div>`;
+          for (const item of matchedPages) {
+            html += `<button type="button" class="cmd-item${idx === 0 ? ' selected' : ''}" data-idx="${idx}">
+              <div>
+                <div class="cmd-item-title">${escapeHtml(item.title)}</div>
+                <div class="cmd-item-sub">${escapeHtml(item.sub)}</div>
+              </div>
+              <span class="cmd-item-meta">${escapeHtml(item.meta)}</span>
+            </button>`;
+            idx++;
+          }
+        }
+
+        resultsEl.innerHTML = html;
+        resultsEl.querySelectorAll<HTMLButtonElement>('.cmd-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const i = Number(btn.dataset.idx);
+            activateItem(i);
+          });
+          btn.addEventListener('mouseenter', () => {
+            activeIndex = Number(btn.dataset.idx);
+            syncSelected();
+          });
+        });
+      }
+
+      function syncSelected() {
+        if (!resultsEl) return;
+        resultsEl.querySelectorAll<HTMLButtonElement>('.cmd-item').forEach((el) => {
+          const isSel = Number(el.dataset.idx) === activeIndex;
+          el.classList.toggle('selected', isSel);
+          if (isSel) el.scrollIntoView({ block: 'nearest' });
+        });
+      }
+
+      function activateItem(index: number) {
+        const item = currentItems[index];
+        if (!item) return;
+        if (item.action) {
+          item.action();
+        } else if (item.href) {
+          window.location.href = item.href;
+        }
+      }
+
+      async function openSearch() {
+        if (!backdrop || !input) return;
+        backdrop.classList.add('open');
+        input.value = '';
+        await loadSearchIndex();
+        renderResults('');
+        requestAnimationFrame(() => input.focus());
+      }
+
+      function closeSearch() {
+        backdrop?.classList.remove('open');
+      }
+
+      openBtn?.addEventListener('click', openSearch);
+      backdrop?.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeSearch();
+      });
+
+      input?.addEventListener('input', () => renderResults(input.value));
+
+      document.addEventListener('keydown', (e) => {
+        const target = e.target as HTMLElement | null;
+        const isTyping =
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.isContentEditable);
+
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (backdrop?.classList.contains('open')) closeSearch();
+          else openSearch();
+          return;
+        }
+
+        if (e.key === '/' && !isTyping && !backdrop?.classList.contains('open')) {
+          e.preventDefault();
+          openSearch();
+          return;
+        }
+
+        if (!backdrop?.classList.contains('open')) return;
+
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeSearch();
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (currentItems.length) {
+            activeIndex = (activeIndex + 1) % currentItems.length;
+            syncSelected();
+          }
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (currentItems.length) {
+            activeIndex = (activeIndex - 1 + currentItems.length) % currentItems.length;
+            syncSelected();
+          }
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          activateItem(activeIndex);
+        }
+      });
+    </script>
+  </body>
+</html>
