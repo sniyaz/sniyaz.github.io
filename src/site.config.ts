@@ -1,14 +1,14 @@
 export const SITE = {
   title: 'Sherdil Niyaz',
   author: 'Sherdil Niyaz',
-  role: 'Motion Planning Engineer at Waymo',
+  role: 'Roboticist and Computer Science Lecturer',
   location: 'San Francisco Bay Area',
   tagline: 'Notes on robotics, motion planning, teaching, and software.',
   description:
-    'Personal blog of Sherdil Niyaz — Motion Planning Engineer at Waymo, UW CSE PhD, and CS lecturer.',
+    'Personal blog of Sherdil Niyaz — Roboticist and Computer Science Lecturer based in the San Francisco Bay Area.',
   url: 'https://sniyaz.github.io/blog',
   nav: [
-    { label: 'About', href: '/about' },
+    { label: 'What is This?', href: '/about' },
   ],
   socials: [
     { label: 'Personal Website', href: 'https://sniyaz.weebly.com/' },

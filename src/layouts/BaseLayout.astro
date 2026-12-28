@@ -100,14 +100,6 @@ const containerClass =
             <kbd class="kbd">⌘K</kbd>
           </button>
 
-          <a href={withBase('/rss.xml')} class="icon-btn" aria-label="RSS Feed" title="RSS Feed">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 11a9 9 0 0 1 9 9"></path>
-              <path d="M4 4a16 16 0 0 1 16 16"></path>
-              <circle cx="5" cy="19" r="1"></circle>
-            </svg>
-          </a>
-
           <button
             type="button"
             class="icon-btn"
@@ -230,7 +222,7 @@ const containerClass =
 
       const quickPages = [
         { title: 'Home', sub: 'Browse writing & filter by tags', meta: 'Page', href: withBasePath('/') },
-        { title: 'About', sub: 'Background, colophon, and links', meta: 'Page', href: withBasePath('/about') },
+        { title: 'What is This?', sub: 'About this personal blog and links', meta: 'Page', href: withBasePath('/about') },
         { title: 'Toggle Theme', sub: 'Switch between light and dark mode', meta: 'Action', action: () => { toggleTheme(); closeSearch(); } },
       ];
 
