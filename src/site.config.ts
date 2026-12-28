@@ -1,13 +1,11 @@
 export const SITE = {
   title: 'Sherdil Niyaz',
   author: 'Sherdil Niyaz',
-  role: 'Software Engineer & Designer',
-  tagline: 'Notes on software craft, quiet interfaces, and small tools.',
+  role: 'Motion Planning Engineer at Waymo',
+  tagline: 'Notes on robotics, motion planning, teaching, and software.',
   description:
-    'A personal blog exploring crisp interfaces, engineering systems, and thoughtful software.',
+    'Personal blog of Sherdil Niyaz — Motion Planning Engineer at Waymo, UW CSE PhD, and CS lecturer.',
   url: 'https://sniyaz.github.io/blog',
-  email: 'hello@example.com',
-  location: 'San Francisco, CA',
   nav: [
     { label: 'About', href: '/about' },
   ],
