@@ -12,8 +12,12 @@ export const SITE = {
     { label: 'About', href: '/about' },
   ],
   socials: [
+    { label: 'Website', href: 'https://sniyaz.weebly.com/' },
+    {
+      label: 'CV',
+      href: 'https://drive.google.com/file/d/1DvTKxZW81FwWALqZRovnGMieT6XrFA1v/view?usp=sharing',
+    },
     { label: 'GitHub', href: 'https://github.com/sniyaz' },
-    { label: 'X / Twitter', href: 'https://x.com' },
-    { label: 'RSS', href: '/rss.xml' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/sherdil-niyaz-23257a89/' },
   ],
 } as const;
