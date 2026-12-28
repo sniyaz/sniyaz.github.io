@@ -17,11 +17,7 @@ const {
   showProgress = false,
 } = Astro.props;
 
-const pageTitle = title
-  ? `${title} | ${SITE.title}`
-  : SITE.title === SITE.author
-    ? SITE.title
-    : `${SITE.title}: ${SITE.author}`;
+const pageTitle = title ? `${title} | ${SITE.title}` : SITE.title;
 const pathname = Astro.url.pathname;
 const containerClass =
   container === 'full'
@@ -221,7 +217,7 @@ const containerClass =
       const withBasePath = (p: string) => `${basePath}${p}`;
 
       const quickPages = [
-        { title: 'Home', sub: 'Browse writing & filter by tags', meta: 'Page', href: withBasePath('/') },
+        { title: 'Home', sub: 'Stream of Consciousness archive & tags', meta: 'Page', href: withBasePath('/') },
         { title: 'What is This?', sub: 'About this personal blog and links', meta: 'Page', href: withBasePath('/about') },
         { title: 'Toggle Theme', sub: 'Switch between light and dark mode', meta: 'Action', action: () => { toggleTheme(); closeSearch(); } },
       ];

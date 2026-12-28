@@ -1,5 +1,5 @@
 export const SITE = {
-  title: 'Sherdil Niyaz',
+  title: 'Sherdil’s Blog',
   author: 'Sherdil Niyaz',
   role: 'Roboticist and Computer Science Lecturer',
   location: 'San Francisco Bay Area',
